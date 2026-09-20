@@ -94,7 +94,9 @@ def compute_mscn(signal, kernel_size=7):
     """
     signal = signal.astype(np.float64)
     sigma = 7.0 / 6.0
-    x = np.linspace(-kernel_size // 2, kernel_size // 2, kernel_size)
+    # x = np.linspace(-kernel_size // 2, kernel_size // 2, kernel_size)
+    half = kernel_size // 2
+    x = np.arange(-half, half + 1, dtype=float)
     gauss = np.exp(-x ** 2 / (2 * sigma ** 2))
     gauss /= np.sum(gauss)
     mu = convolve1d(signal, gauss, mode='reflect')
