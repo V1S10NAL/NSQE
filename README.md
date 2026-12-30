@@ -1,96 +1,163 @@
-# NSQE
+# NSQE & A-NSQE: Natural Spectra Quality Evaluator
 
-# README
+[English](#english) | [简体中文](#简体中文)
 
-**This repository accompanies our paper currently under review.**
+---
 
-## 1. Introduction
-Natural Spectra Quality Evaluator (NSQE).<br>
-A method for evaluating the authenticity of simulated Raman spectra. <br>
-It assesses authenticity by calculating the Mahalanobis distance between the spectral dataset under evaluation and a reference multivariate Gaussian model of natural scene statistical features. <br>
-This method aims to objectively evaluate the authenticity of simulated datasets by quantifying the statistical distance between the statistical distributions of the tested spectra and the true spectra.<br>
-A smaller NSQE value indicates a closer resemblance to real spectra.<br>
+<a name="english"></a>
 
-## 2. Calculating NSQE
-To compute the NSQE score, replace the paths in `NSQE.py` with the directories of the authentic baseline spectra and the spectral data to be evaluated:
+## Statistical Similarity Assessment of Simulated and Experimental Raman Spectra for Neural Network Training
 
-    NSQE.py:
-    baseline_npy_path = 'baseline_data.npy' # Data for calculating the benchmark MVG
-    test_npy_path = 'test_dataset.npy'      # Data to be evaluated 
+**This repository provides the implementation accompanying our manuscript.**
 
-## 3. Directory Structure
-    measured_dataset/: Authentic microplastic spectral datasets.
-    simulated_dataset/: Simulated spectral datasets.
-    run_reconstruction/: Directory for saving models during the training process of the spectral reconstruction task.
-    run_classification/: Directory for saving models during the training process of the classification task.
-Data Availability: The authentic and simulated datasets, alongside the experimental results supporting this study, are available via ScienceDB: https://doi.org/10.57760/sciencedb.37554
+### 1. Overview
+**Natural Spectra Quality Evaluator (NSQE)** and its advanced variant (**A-NSQE**) provide a natural-scene-statistics-based pre-training evaluation framework for objectively quantifying the **statistical similarity** between simulated Raman spectra and experimental reference spectra.
 
-## 4. Training and Prediction Scripts
-    train_reconstruction.py: Training script for the spectral reconstruction (denoising and baseline correction) models.
-    fit_reconstruction.py: Script for invoking trained reconstruction models to process additional simulated spectral data.
-    predict_reconstruction.py: Apply trained model on measured data, plot 8-subplot comparison, and save results.
-    train_classification.py: Automated iterative training script for the microplastic spectral classification models.
-    predict_classification.py: Script for invoking trained models to process authentic spectral data, as well as testing and cross-evaluating the classification models.
-    SE_ResUNet.py: Defines all neural network architectures utilized in this project, encompassing the ResUNet for spectral reconstruction and the SE-ResNet for classification.
-    tools.py: Utility library.
+- Extracts 1D natural spectral statistical (NSS) features from authentic reference spectra to construct a multivariate Gaussian (MVG) benchmark model:
+  - **NSQE (6D)**: 1D MSCN intensity distribution (GGD) + adjacent MSCN pairwise products (AGGD).
+  - **A-NSQE (16D)**: NSQE + second-order gradient magnitudes (Weibull) + 3-scale 1D Log-Gabor subband responses (GGD) + coefficients of variation (CV).
+- Computes the single-point **Mahalanobis distance** between candidate simulated spectra and the experimental MVG reference.
+- **Lower NSQE / A-NSQE scores** indicate closer statistical alignment with authentic experimental spectra, enabling rapid, low-cost screening of candidate training data sets prior to neural-network training.
 
-## 5.Generative Model Evaluation Metrics Calculation
-    fit_kld.py: Script for calculating the one dimensional Kullback-Leibler Divergence (KLD) evaluation metric.
-    fit_kid.py: Script for calculating the one dimensional Kernel Inception Distance (KID) evaluation metric.
-    fit_fid.py: Script for calculating the one dimensional Fréchet Inception Distance (FID) evaluation metric.
-    fit_is.py: Script for calculating the one dimensional Inception Score (IS) evaluation metric.
-    run/: Directory containing the pretrained classifier models utilized for feature extraction.
-    
-## 6.Other
-    tSNE_FigS3.py: Plot for FigS3.
-## 7.Output Result Tables
-    Batch_Evaluation_Results.xlsx: Performance of models trained on simulated datasets 1 to 12 when evaluated against the additional test set (dataset_extra_reconstruction).
-    NSQE_Correlation coefficient.xlsx: Correlations between the evaluation scores of simulated datasets 1 to 12 and the regression metrics of the additional test set (dataset_extra_reconstruction).
-    generative model assessment metrics.xlsx: Evaluation scores for simulated datasets 13 to 24.
+### 2. Environment & Dependencies
+- Python 3.8, TensorFlow 2.10 (CUDA 11.2 / cuDNN 8.1 recommended for GPU training and inference).
+- Install Python dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-# README
+### 3. Quick Start: Calculating NSQE and A-NSQE
+In `NSQE.py`, specify the `.npy` paths (`shape = (N, L)`) for the experimental reference spectra and the candidate simulated spectra, and toggle `current_config` for **A-NSQE** (all `True`, 16D) or baseline **NSQE** (optional modules set to `False`, 6D):
 
-**这个存储库伴随着我们正在审稿的论文**
+```python
+baseline_npy_path = r'.\measured_dataset\baseline_data.npy'       # Experimental spectra for MVG reference
+test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'    # Simulated spectra to be evaluated
 
-## 1.简介
-Natural Spectra Quality Evaluator NSQE。 一种用于评估模拟拉曼光谱真实度的自然光谱质量评价方法。<br>
-计算待评估光谱数据集与真实光谱的自然场景统计特征的基准多元高斯模型的马氏（Mahalanobis）距离评估真实度。<br>
-该方法旨在通过量化待测光谱与真实光谱统计分布之间的统计距离，来客观评价模拟数据集的真实度。<br>
-更小的 NSQE 值代表模拟光谱的自然统计特征越接近真实光谱，真实度越高。<br>
+current_config = {
+    'mscn': True,
+    'mscn_pair': True,
+    'gradient': True,     # Set False for baseline NSQE; True for A-NSQE
+    'log_gabor': True,    # Set False for baseline NSQE; True for A-NSQE
+    'dispersion': True    # Set False for baseline NSQE; True for A-NSQE
+}
+```
+Run:
+```bash
+python NSQE.py
+```
 
-## 2.计算NSQE
-在NSQE.py将下面的路径换成作为基准的真实光谱数据和待评估的光谱的数据：<br>
+### 4. Directory Structure & Data Availability
+- `measured_dataset/`: Experimental microplastic Raman spectral data sets (8 polymer types across 8 acquisition conditions, 19,200 spectra in total; `baseline_data.npy` contains the 3,840 reference spectra).
+- `simulated_dataset/`: 73 simulated Raman spectral data sets (`0–72`):
+  - `0`: Pristine Voigt spectra superimposed with experimentally measured sample-free instrumental noise;
+  - `1–36`: Fixed peak/baseline settings with systematically varied Gaussian, Poisson, and spike noise parameters;
+  - `37–48`: Randomized peak profiles and polynomial baselines under fixed noise settings;
+  - `49–60`: Varying training sample sizes (`2,500`, `5,000`, `10,000`) across four representative fidelity tiers;
+  - `61–72`: Noise-augmented experimental training sets for low-SNR microplastic classification.
+- `run_reconstruction/`: Saved ResUNet checkpoints for spectral denoising and baseline correction.
+- `run_classification/`: Saved 1D SE-ResNet checkpoints for microplastic spectral classification.
+- `run/`: Pretrained 1D SE-ResNet feature extractor checkpoints for generative metric benchmarking.
 
-    NSQE.py:
-    baseline_npy_path = 'baseline_data.npy' #计算基准MVG的数据
-    test_npy_path = 'test_dataset.npy'      #待计算的数据
+**Data Availability**: Full experimental data sets, simulated data sets, and trained model checkpoints are publicly available via ScienceDB: https://doi.org/10.57760/sciencedb.37554
 
-## 3.文件夹
-    measured_dataset/:实测微塑料光谱数据集
-    simulated_dataset/:模拟光谱数据集
-    run_reconstruction/:用于保存光谱重建任务训练过程中的模型
-    run_classification/: 用于保存分类任务训练过程中的模型
-这项论文的实测数据集和模拟数据集，以及实验运行结果可以通过scienceDB获取: https://doi.org/10.57760/sciencedb.37554
-## 4.训练与预测脚本
-    train_reconstruction.py: 光谱重建（去噪与基线校正）模型的训练脚本
-    fit_reconstruction.py: 调用训练好的重建模型，对额外模拟光谱数据进行处理
-    predict_reconstruction.py: 应用训练好的模型对实测数据进行去噪，绘制 8 子图对比并导出预测结果
-    train_classification.py: 微塑料光谱分类模型的自动循环训练脚本
-    predict_classification.py: 调用训练好的重建模型，对实测光谱数据进行处理，分类模型的测试与交叉评估脚本
-    SE_ResUNet.py: 定义了项目中使用的所有神经网络架构，包含用于光谱重建的 ResUNet 以及用于分类的 SE-ResNet 
-    tools.py: 工具库。
+### 5. Core Scripts
 
-## 5.生成模型评价指标计算
-    fit_kld.py:用于计算一维 Kullback-Leibler Divergence (KLD) 评价指标
-    fit_kid.py:用于计算一维 Kernel Inception Distance (KID) 评价指标
-    fit_fid.py:用于计算一维 Fréchet Inception Distance (FID) 评价指标
-    fit_is.py:用于计算一维 Inception Score (IS) 评价指标
-    run/:提取特征的预训练分类器模型
-    
-## 6.其他
-    tSNE_FigS3.py:用于FigS3 t-SNE绘图
-    
-## 7.输出结果表格
-    Batch_Evaluation_Results.xlsx: 模拟数据集1-12训练的模型在额外测试集(dataset_extra_reconstruction)的性能
-    NSQE_Correlation coefficient.xlsx: 模拟数据集1-12的评估分数与额外测试集(dataset_extra_reconstruction)回归指标的相关性
-    generative model assessment metrics.xlsx: 模拟数据集13-24的评估分数
+#### Training & Downstream Evaluation
+- `train_reconstruction.py`: Trains the 1D ResUNet for simultaneous Raman spectral denoising and baseline correction.
+- `fit_reconstruction.py`: Evaluates trained reconstruction models on the standardized test set across 11 regression and similarity metrics.
+- `predict_reconstruction.py`: Applies trained reconstruction models to experimental microplastic spectra and plots multi-condition comparisons.
+- `train_classification.py`: Batch training script for 1D SE-ResNet microplastic classification models.
+- `predict_classification.py`: Cross-evaluates trained classification models across experimental test sets (`Measured 2–8`) and computes metric-accuracy correlations.
+- `SE_ResUNet.py`: Neural network definitions (1D ResUNet for reconstruction and 1D SE-ResNet for classification).
+- `tools.py`: Shared data loading, preprocessing, and quantitative evaluation utilities.
+
+#### Conventional 1D-Adapted Generative Metrics
+- `fit_kld.py`: 1D Kullback–Leibler Divergence (KLD).
+- `fit_fid.py`: 1D Fréchet Inception Distance (FID).
+- `fit_kid.py`: 1D Kernel Inception Distance (KID).
+- `fit_is.py`: 1D adapted Inception Score (IS) using an 8-component Gaussian Mixture Model (GMM).
+
+### 6. Summary Tables
+- `Batch_Evaluation_Results.xlsx`: Downstream spectral reconstruction performance (11 metrics, 5 random seeds per data set) for models trained on simulated data sets `Simulated_0` to `Simulated_60`.
+- `NSQE_Correlation coefficient.xlsx`: SRCC, PLCC, and p-values between the 8 NSQE feature variants and 11 downstream reconstruction metrics across the 49 reconstruction training sets (`Simulated_0` to `Simulated_48`).
+- `generative model assessment metrics.xlsx`: Evaluation scores (`NSQE`, `A-NSQE`, Fourier distance `KLD-FD`, and SE-ResNet/PCA-based `KLD`, `FID`, `KID`, `IS`) for the 12 classification augmentation data sets (`Simulated_61` to `Simulated_72`).
+
+---
+
+<a name="简体中文"></a>
+
+## 面向神经网络训练的模拟拉曼光谱与实测光谱统计相似性评估
+
+**本仓库为论文配套代码库。**
+
+### 1. 简介
+**自然光谱质量评价器（NSQE）** 及其增强版本（**A-NSQE**）是一种基于自然场景统计（NSS）的神经网络训练前数据集评估框架，用于客观量化模拟拉曼光谱与目标实验参考光谱之间的**统计分布相似性**。
+
+- 从实测参考拉曼光谱中提取一维自然光谱统计特征，构建多元高斯（MVG）基准模型：
+  - **NSQE（6 维）**：一维 MSCN 系数分布特征（GGD 拟合）+ 相邻 MSCN 系数乘积分布特征（AGGD 拟合）。
+  - **A-NSQE（16 维）**：在 NSQE 基础上引入二阶梯度幅值特征（Weibull 拟合）、三尺度一维 Log-Gabor 频域子带特征（GGD 拟合）以及原始谱与一阶差分的变异系数（CV）。
+- 计算待评估模拟光谱特征相对于实测 MVG 基准模型的单点**马氏距离（Mahalanobis distance）**。
+- **评分越低**，表明模拟光谱在统计特征空间中与目标实测光谱越接近，可在神经网络训练前低成本快速筛选高质量候选训练集。
+
+### 2. 运行环境
+- Python 3.8，TensorFlow 2.10（GPU 训练与推理建议配置 CUDA 11.2 / cuDNN 8.1）。
+- 安装依赖：
+```bash
+pip install -r requirements.txt
+```
+
+### 3. 快速计算 NSQE 与 A-NSQE
+在 `NSQE.py` 中配置实测基准光谱与待评模拟光谱的 `.npy` 路径（二维矩阵 `shape = (N, L)`），并通过 `current_config` 切换 **A-NSQE**（全部设为 `True`，16 维）或基础 **NSQE**（后三项设为 `False`，6 维）：
+
+```python
+baseline_npy_path = r'.\measured_dataset\baseline_data.npy'       # 构建基准 MVG 的实测参考光谱
+test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'    # 待评估的模拟光谱数据
+
+current_config = {
+    'mscn': True,
+    'mscn_pair': True,
+    'gradient': True,     # 基础 NSQE 设为 False；A-NSQE 设为 True
+    'log_gabor': True,    # 基础 NSQE 设为 False；A-NSQE 设为 True
+    'dispersion': True    # 基础 NSQE 设为 False；A-NSQE 设为 True
+}
+```
+运行：
+```bash
+python NSQE.py
+```
+
+### 4. 目录结构与数据获取
+- `measured_dataset/`：实测微塑料拉曼光谱数据集（8 种聚合物 × 8 种采集条件，共 19,200 条；`baseline_data.npy` 为构建参考模型的 3,840 条基准光谱）。
+- `simulated_dataset/`：73 组模拟拉曼光谱数据集（`0–72`）：
+  - `0`：叠加实测无样品仪器噪声的匹配基准数据集；
+  - `1–36`：固定峰形与基线、系统改变高斯/泊松/尖峰噪声参数的模拟数据集；
+  - `37–48`：固定噪声参数、随机改变峰形与多项式基线的对照数据集；
+  - `49–60`：四个统计相似性等级下不同训练样本规模（`2,500`、`5,000`、`10,000`）的对照数据集；
+  - `61–72`：面向低信噪比微塑料分类任务的参数化混合噪声增强训练集。
+- `run_reconstruction/`：光谱重建（去噪与基线校正）模型的训练权重目录。
+- `run_classification/`：微塑料光谱分类模型的训练权重目录。
+- `run/`：用于计算传统生成指标的预训练 1D SE-ResNet 特征提取模型目录。
+
+**数据获取**：本研究所用的实测数据集、模拟数据集及模型权重可通过 ScienceDB 获取：https://doi.org/10.57760/sciencedb.37554
+
+### 5. 脚本说明
+
+#### 模型训练与下游评估脚本
+- `train_reconstruction.py`：一维 ResUNet 光谱去噪与基线校正模型训练脚本。
+- `fit_reconstruction.py`：调用训练好的重建模型在标准化测试集上计算 11 项光谱重建评价指标。
+- `predict_reconstruction.py`：调用重建模型处理实测微塑料光谱并绘制对比图、导出处理结果。
+- `train_classification.py`：一维 SE-ResNet 微塑料光谱分类模型批量训练脚本。
+- `predict_classification.py`：调用训练好的分类模型在实测测试集（`Measured 2–8`）上进行交叉测试与相关性分析。
+- `SE_ResUNet.py`：定义项目中使用的神经网络架构（重建 ResUNet 与分类 SE-ResNet）。
+- `tools.py`：数据读取、预处理与评价指标计算工具库。
+
+#### 传统生成模型评价指标脚本
+- `fit_kld.py`：一维 Kullback–Leibler 散度（KLD）计算脚本。
+- `fit_fid.py`：一维 Fréchet Inception 距离（FID）计算脚本。
+- `fit_kid.py`：一维核 Inception 距离（KID）计算脚本。
+- `fit_is.py`：基于 8 组分高斯混合模型（GMM）的一维适配 Inception 评分（IS）计算脚本。
+
+### 6. 表格
+- `Batch_Evaluation_Results.xlsx`：模拟数据集 `Simulated_0` ~ `Simulated_60`（共 61 组，每组 5 个随机种子）训练的模型在标准化测试集上的 11 项重建性能汇总。
+- `NSQE_Correlation coefficient.xlsx`：49 组重建模拟数据集（`Simulated_0` ~ `Simulated_48`）上 8 种 NSQE 特征变体与 11 项重建指标之间的 SRCC、PLCC 及显著性 p 值。
+- `generative model assessment metrics.xlsx`：12 组分类增强数据集（`Simulated_61` ~ `Simulated_72`）的 `NSQE`、`A-NSQE`、傅里叶距离（`KLD-FD`）及 8 项传统生成指标评分。
