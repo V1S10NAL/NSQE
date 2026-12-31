@@ -1,0 +1,6 @@
+.\measured_dataset
+    —measured_dataset_x.mat
+	raw_spectra: measured spectra
+
+    —baseline_data.npy
+        Select 3840 out of all 19,200 measured spectra as the MVG reference.

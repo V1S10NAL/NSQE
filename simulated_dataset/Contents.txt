@@ -1,0 +1,9 @@
+.\measured_dataset
+	—measured_dataset_1.mat -measured_dataset_8.mat
+		raw_spectra: measured spectra
+.\simulated_dataset
+	—simulated_dataset_1.npy-simulated_dataset_12.npy
+		test_data: simulated spectra
+	—simulated_dataset_0.mat-simulated_dataset_72.mat
+		all_simulate_spectra: simulated spectra with noise
+		all_original_spectra: simulated clear spectra

@@ -1,6 +1,17 @@
+"""
+tSNE_FigS3.py
+对 8 种微塑料实测拉曼光谱在原始光谱空间、MSCN 空间及 A-NSQE 特征空间中执行 t-SNE 降维可视化。
+
+修改日志 (Changelog):
+- 2026-12-25 12:58: 新增 compute_confidence_ellipse_points() 与 export_tsne_origin_excel()，
+  导出 tSNE_FigS3_Origin.xlsx。
+"""
+
 import os
 import time
+from datetime import datetime
 import numpy as np
+import openpyxl
 import scipy.io as sio
 import matplotlib.pyplot as plt
 import multiprocessing
@@ -59,6 +70,96 @@ def compute_mscn_matrix(X, window_size=7):
 def _extract_feature_wrapper(args):
     spectrum, config = args
     return tools.extract_enriched_features(spectrum.flatten(), config)
+
+def compute_confidence_ellipse_points(x, y, confidence=0.95, n_points=200):
+    """
+    与 plot_confidence_ellipse() 严格一致的 95% 置信椭圆闭合边界采样点 (ex, ey)，
+    可直接导入 Origin 叠加绘制并开启填充。
+    """
+    if len(x) < 2 or len(y) < 2:
+        return np.array([], dtype=np.float64), np.array([], dtype=np.float64)
+    data = np.vstack((x, y)).T
+    mu = np.mean(data, axis=0)
+    cov = np.cov(data, rowvar=False)
+    cov += np.eye(2) * 1e-8
+    eigenvalues, eigenvectors = np.linalg.eigh(cov)
+    order = eigenvalues.argsort()[::-1]
+    eigenvalues = eigenvalues[order]
+    eigenvectors = eigenvectors[:, order]
+    theta = np.arctan2(eigenvectors[1, 0], eigenvectors[0, 0])
+    chisquare_val = chi2.ppf(confidence, 2)
+    a, b = np.sqrt(chisquare_val * eigenvalues)  # 半长轴与半短轴（与 width/2, height/2 严格一致）
+
+    t = np.linspace(0.0, 2.0 * np.pi, n_points)
+    cos_t, sin_t = np.cos(t), np.sin(t)
+    cos_th, sin_th = np.cos(theta), np.sin(theta)
+    ex = mu[0] + a * cos_t * cos_th - b * sin_t * sin_th
+    ey = mu[1] + a * cos_t * sin_th + b * sin_t * cos_th
+    return ex, ey
+
+
+def _write_xy_pairs_sheet(wb, sheet_title, col_headers, col_arrays):
+    """使用 write_only 流式按行写入 XY 对矩阵，短列下方留空 None，高速且零内存负担。"""
+    ws = wb.create_sheet(title=sheet_title)
+    ws.append(col_headers)
+    max_len = max((len(arr) for arr in col_arrays), default=0)
+    for r in range(max_len):
+        ws.append([float(arr[r]) if r < len(arr) else None for arr in col_arrays])
+
+
+def export_tsne_origin_excel(
+    X_raw_tsne,
+    X_mscn_tsne,
+    X_feat_tsne,
+    y_polymer,
+    materials,
+    output_path='tSNE_FigS3_Origin.xlsx',
+    confidence=0.95,
+    n_ellipse_pts=200,
+):
+
+    t0 = time.perf_counter()
+    wb = openpyxl.Workbook(write_only=True)
+
+    spaces = [
+        ('Raw', X_raw_tsne),
+        ('MSCN', X_mscn_tsne),
+        ('ANSQE', X_feat_tsne),
+    ]
+
+    # 1. 写入 3 张散点 XY 对工作表
+    for prefix, coords in spaces:
+        headers, arrays = [], []
+        for idx, mat_name in enumerate(materials):
+            mask = (y_polymer == idx)
+            headers.extend([f'{mat_name}_X', f'{mat_name}_Y'])
+            arrays.extend([coords[mask, 0], coords[mask, 1]])
+        _write_xy_pairs_sheet(wb, f'{prefix}_XY', headers, arrays)
+
+    # 2. 写入 3 张 95% 置信椭圆闭合轮廓工作表
+    for prefix, coords in spaces:
+        headers, arrays = [], []
+        for idx, mat_name in enumerate(materials):
+            mask = (y_polymer == idx)
+            ex, ey = compute_confidence_ellipse_points(
+                coords[mask, 0], coords[mask, 1],
+                confidence=confidence, n_points=n_ellipse_pts
+            )
+            headers.extend([f'{mat_name}_EX', f'{mat_name}_EY'])
+            arrays.extend([ex, ey])
+        _write_xy_pairs_sheet(wb, f'{prefix}_Ellipse95', headers, arrays)
+
+    try:
+        wb.save(output_path)
+    except PermissionError:
+        base, ext = os.path.splitext(output_path)
+        output_path = f"{base}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}"
+        wb.save(output_path)
+        print(f"提示: 目标 Excel 正被占用，已自动另存为: {output_path}")
+
+    print(f"[Export Origin] 已导出绘图数据 (6 Sheets): {output_path} (耗时 {time.perf_counter() - t0:.2f}s)")
+    return output_path
+
 
 def plot_confidence_ellipse(x, y, ax, confidence=0.95, **kwargs):
     if len(x) < 2 or len(y) < 2:
@@ -209,4 +310,17 @@ if __name__ == '__main__':
     plt.tight_layout(w_pad=1.5, h_pad=1.5)
     tsne_filename_base = 'tSNE_FigS3'
     plt.savefig(f'{tsne_filename_base}.png', dpi=1200, bbox_inches='tight', facecolor='w', transparent=False)
+
+    # 导出适配 Origin 重绘的多工作表 Excel（散点 XY 对 + 95% 置信椭圆闭合轮廓）
+    export_tsne_origin_excel(
+        X_raw_tsne=X_raw_tsne,
+        X_mscn_tsne=X_mscn_tsne,
+        X_feat_tsne=X_feat_tsne,
+        y_polymer=y_polymer,
+        materials=materials,
+        output_path=f'{tsne_filename_base}_Origin.xlsx',
+        confidence=0.95,
+        n_ellipse_pts=200,
+    )
+
     plt.show()

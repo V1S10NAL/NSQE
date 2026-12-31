@@ -83,7 +83,7 @@ for ds_info in datasets_list:
 
     X = np.expand_dims(simulated_spectra, axis=-1)
     y = np.expand_dims(original_spectra, axis=-1)
-    w = 1.0 + y * 100
+    w = 1.0 + y*0
 
     X_extra = np.expand_dims(extra_simulated, axis=-1)
     y_extra = np.expand_dims(extra_original, axis=-1)
