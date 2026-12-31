@@ -15,8 +15,8 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 os.environ['CUDA_VISIBLE_DEVICES'] = '0'
 
 # Paths Configuration / 路径配置
-MODEL_PATH = r'E:\NSQE\run_reconstruction\Simulated_1\ResUNet_seed2026_20260321_233854\checkpoint\ResUNet_model.h5'
-MEASURED_DATA_PATH = r'E:\NSQE\measured_dataset\measured_dataset_1.mat'
+MODEL_PATH = r'./run_reconstruction/Simulated_1/ResUNet_seed2026_20261215_211811/checkpoint/ResUNet_model.h5'
+MEASURED_DATA_PATH = r'./measured_dataset/measured_dataset_1.mat'
 OUTPUT_DIR = r'./data_processed_reconstruction'
 MATERIALS = ['PC', 'PE', 'PET', 'PP', 'PS', 'PVC', 'PMMA', 'PTFE']
 

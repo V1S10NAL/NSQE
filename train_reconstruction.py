@@ -31,7 +31,7 @@ parser.add_argument('--train_data_ratio', type=float, default=0.8, help='trainin
 parser.add_argument('--learning_rate', type=float, default=0.001, help='learning rate')
 parser.add_argument('--batch_size', type=int, default=32, help='batch size')
 parser.add_argument('--epochs', type=int, default=100, help='number of epochs')
-parser.add_argument('--seeds', type=int, nargs='+', default=[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035], help='list of global seeds to run') #[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035]
+parser.add_argument('--seeds', type=int, nargs='+', default=[2026, 2027, 2028, 2029, 2030], help='list of global seeds to run') #[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035]
 parser.add_argument('--net_list', type=str, default=['ResUNet'], help='net_list')
 parser.add_argument('--video', type=bool, default=False, help='generate video')
 parser.add_argument('--num_spectra', type=int, default=15000, help="number of spectra (will be updated dynamically)")
@@ -40,7 +40,7 @@ args = parser.parse_args()
 # Simulated Datasets Paths / 训练集与额外验证集路径配置
 datasets_list = []
 #
-for i in range(1, 13):
+for i in range(0, 61):
     datasets_list.append({
         'dataset_name': f'Simulated_{i}',
         'train_path': rf'.\simulated_dataset\simulated_dataset_{i}.mat',

@@ -169,13 +169,10 @@ if __name__ == '__main__':
 
     # 3. Define Simulated Datasets Paths (scan 0..72, preferring .npy then .mat)
     datasets_paths = {}
-    for i in range(0, 73):
-        npy_p = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.npy')
-        mat_p = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat')
-        if os.path.exists(npy_p):
-            datasets_paths[f'Simulated_{i}'] = npy_p
-        elif os.path.exists(mat_p):
-            datasets_paths[f'Simulated_{i}'] = mat_p
+    for i in range(0, 13):
+        datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.npy')
+    for i in range(61, 73):
+        datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat')
 
     metric_label = "KLD-FD Score" if FEATURE_METHOD == 'FD' else f"KLD ({FEATURE_METHOD}) Score"
     print("\n" + "=" * 55)

@@ -1,9 +1,13 @@
 """
 Natural Spectra Quality Evaluator (NSQE).
-A method for evaluating the authenticity of simulated Raman spectra.
-It assesses authenticity by calculating the Mahalanobis distance between the spectrum dataset under evaluation and a reference multivariate Gaussian model.
-This method aims to objectively evaluate the authenticity of simulated datasets
-by quantifying the statistical distance between the statistical distributions of the tested spectra and those of authentic spectra.
+
+This framework quantifies the statistical similarity
+between simulated and experimental Raman spectra.
+
+Spectrum-level Mahalanobis distances are calculated
+using the mean vector and covariance matrix of the
+experimental reference features. Their arithmetic mean
+is reported as the data set score.
 """
 
 import os
@@ -332,7 +336,7 @@ if __name__ == '__main__':
         # ========================================================
 
         print(f"Evaluated {len(scores)} samples.")
-        print(f"Mean A-NSQE score: {np.mean(scores):.4f}")
+        print(f"Mean quality score: {np.mean(scores):.4f}")
         print(f"-> Time taken to calculate NSQE scores: {nsqe_calc_time:.4f} seconds")
         print("-" * 50)
 

@@ -40,12 +40,12 @@ parser.add_argument('--MP_type', type=str, default=['PC', 'PE', 'PET', 'PP', 'PS
 args, unknown = parser.parse_known_args()
 
 # List of random seeds / 随机种子列表
-seed_list = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035] #[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035]
+seed_list = [2026, 2027, 2028, 2029, 2030] #[2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035]
 
 
 # Simulated Datasets Paths (.mat format) from Contents.txt / 根据 Contents.txt 定义数据集路径
 path_data_train_list = [
-    rf'.\simulated_dataset\simulated_dataset_{i}.mat' for i in range(13, 25)
+    rf'.\simulated_dataset\simulated_dataset_{i}.mat' for i in range(61, 72)
 ]
 # ==============================================================
 

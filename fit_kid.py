@@ -93,9 +93,9 @@ if __name__ == '__main__':
 
     # 3. Define Simulated Datasets Paths
     datasets_paths = {}
-    for i in range(1, 13):
+    for i in range(0, 13):
         datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.npy')
-    for i in range(13, 25):
+    for i in range(61, 73):
         datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat')
 
     print("\n" + "=" * 50)

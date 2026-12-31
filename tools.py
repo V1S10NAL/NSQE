@@ -444,3 +444,96 @@ def evaluate_all_metrics(y_true, y_pred):
         'Log-Cosh': logcosh, 'SSIM': ssim_val, 'PSNR': psnr_val,
         'SNR': snr_val, 'SAM': sam_val
     }
+
+def plot_roc_curves(y_test, y_score, classes_list,output_image_path):
+    """
+    绘制多类别ROC曲线（支持微平均和宏平均） / Plot multi-class ROC curves (with micro/macro averaging)
+
+    Args:
+        y_test (np.ndarray): 测试集真实标签 / Ground truth labels of test set
+        y_score (np.ndarray): 预测概率分数 / Predicted probability scores
+        classes_list (list): 类别列表 / List of classes
+        output_image_path (str): 输出图像路径 / Output image path
+    """
+    # 计算每一类的ROC
+    # y_test = label_binarize(y_test_tensor, classes=classes_list)
+    fpr = dict()
+    tpr = dict()
+    roc_auc = dict()
+    # 对于每个类别，计算其假正率（FPR）和真正率（TPR），并计算AUC。
+    for i in range(len(classes_list)):
+        fpr[i], tpr[i], _ = roc_curve(y_test[:, i], y_score[:, i])
+        roc_auc[i] = auc(fpr[i], tpr[i])
+
+    fpr["micro"], tpr["micro"], _ = roc_curve(y_test.ravel(), y_score.ravel())
+    roc_auc["micro"] = auc(fpr["micro"], tpr["micro"])
+
+    all_fpr = np.unique(np.concatenate([fpr[i] for i in range(len(classes_list))]))
+    mean_tpr = np.zeros_like(all_fpr)
+    for i in range(len(classes_list)):
+        mean_tpr += interp(all_fpr, fpr[i], tpr[i])
+    mean_tpr /= len(classes_list)
+
+    fpr["macro"] = all_fpr
+    tpr["macro"] = mean_tpr
+    roc_auc["macro"] = auc(fpr["macro"], tpr["macro"])
+    # Plot all ROC curves
+    lw = 2
+    plt.figure(figsize=(6, 6))
+    plt.plot(fpr["micro"], tpr["micro"],
+             label='micro-average ROC curve (area = {0:0.9f})'
+                   ''.format(roc_auc["micro"]),
+             color='deeppink', linestyle='-', linewidth=4)
+
+    plt.plot(fpr["macro"], tpr["macro"],
+             label='macro-average ROC curve (area = {0:0.9f})'
+                   ''.format(roc_auc["macro"]),
+             color='navy', linestyle='-', linewidth=4)
+
+    colors = cycle(['cadetblue', 'skyblue', 'lightsteelblue', 'cornflowerblue', 'mediumslateblue', 'plum'])  # 曲线颜色
+    for i, color in zip(range(len(classes_list)), colors):
+        plt.plot(fpr[i], tpr[i], color=color, lw=lw,
+                 label=f'ROC curve of {classes_list[i]} (area = {roc_auc[i]:0.9f})')
+
+    plt.plot([0, 1], [0, 1], 'k--', lw=lw)
+    plt.xlim([-0.02, 1.0])
+    plt.ylim([0.0, 1.02])
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('Receiver operating characteristic')
+    plt.legend(loc="lower right")
+    plt.legend(fontsize='small')
+    # 保存图像
+
+    plt.savefig(output_image_path, format='png', dpi=300, bbox_inches='tight')  # 输出
+
+
+    # 非阻塞显示图形
+    plt.show(block=False)
+    # 暂停一段时间（例如 2 秒）
+    plt.pause(2)  # 2 秒后继续执行
+    # 关闭图形窗口
+    plt.close()
+
+    print(' ')
+    # 保存矩阵为.txt文件，便于origin重绘
+    # output = './result/classification_report_' + current_time + '.txt'
+    # with open(output, 'w', encoding='utf-8') as file:
+    #     file.write(report)
+    # print("\n", "classification_report", "\n")
+    # print(report)
+    return fpr, tpr, roc_auc
+
+def dict_to_xlsx(dict_data, output_file):
+    """
+    将一个字典转换为DataFrame，并将其保存为xlsx文件 / Convert a dictionary to DataFrame and save as xlsx file
+
+    Args:
+        dict_data (dict): 字典数据，键对应不同长度的数据 / Dictionary with keys mapping to variable-length data
+        output_file (str): 输出xlsx文件路径 / Output xlsx file path
+    """
+    # 创建一个空的DataFrame
+    df = pd.DataFrame.from_dict(dict_data, orient='index').transpose()
+
+    # 保存DataFrame为xlsx文件
+    df.to_excel(output_file, index=False)

@@ -27,24 +27,70 @@ pip install -r requirements.txt
 ```
 
 ### 3. Quick Start: Calculating NSQE and A-NSQE
-In `NSQE.py`, specify the `.npy` paths (`shape = (N, L)`) for the experimental reference spectra and the candidate simulated spectra, and toggle `current_config` for **A-NSQE** (all `True`, 16D) or baseline **NSQE** (optional modules set to `False`, 6D):
+
+#### Step 1. Prepare the data
+
+Download the experimental and simulated Raman spectra from [ScienceDB](https://doi.org/10.57760/sciencedb.37554).
+
+For a minimal example, download the following two files and place them in their corresponding directories:
+
+| File | Description |
+|---|---|
+| `measured_dataset/baseline_data.npy` | Experimental Raman spectra for constructing the reference model |
+| `simulated_dataset/simulated_dataset_1.npy` | Simulated Raman spectra to be evaluated |
+
+Both files should contain two-dimensional NumPy arrays of shape `(N, L)`, where `N` is the number of spectra and `L` is the spectral length.
+
+**No neural network training or pretrained model checkpoints are required for NSQE or A-NSQE evaluation.**
+
+#### Step 2. Configure the evaluator
+
+Open `NSQE.py` and specify the paths to the reference and simulated spectra:
 
 ```python
-baseline_npy_path = r'.\measured_dataset\baseline_data.npy'       # Experimental spectra for MVG reference
-test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'    # Simulated spectra to be evaluated
+baseline_npy_path = r'.\measured_dataset\baseline_data.npy'
+test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'
+```
 
+Select the desired feature configuration using `current_config`:
+
+```python
 current_config = {
     'mscn': True,
     'mscn_pair': True,
-    'gradient': True,     # Set False for baseline NSQE; True for A-NSQE
-    'log_gabor': True,    # Set False for baseline NSQE; True for A-NSQE
-    'dispersion': True    # Set False for baseline NSQE; True for A-NSQE
+    'gradient': True,
+    'log_gabor': True,
+    'dispersion': True
 }
 ```
-Run:
+
+| Feature module | NSQE (6D) | A-NSQE (16D) |
+|---|:---:|:---:|
+| `mscn` | True | True |
+| `mscn_pair` | True | True |
+| `gradient` | False | True |
+| `log_gabor` | False | True |
+| `dispersion` | False | True |
+
+A-NSQE is enabled by default.
+
+#### Step 3. Run the evaluation
+
+Execute the following command from the repository root:
+
 ```bash
 python NSQE.py
 ```
+
+The program reports the number of evaluated spectra, the mean quality score, the reference model construction time, and the evaluation time.
+
+#### Step 4. Interpret the results
+
+The data set score is calculated as the mean Mahalanobis distance of individual simulated spectral feature vectors from the experimental reference mean, using the reference covariance matrix.
+
+**A lower score indicates greater statistical similarity between the simulated and experimental spectra in the selected feature space.**
+
+To evaluate your own simulated Raman spectra, replace `test_npy_path` with the path to your data while keeping the experimental reference and feature configuration consistent across candidate data sets.
 
 ### 4. Directory Structure & Data Availability
 - `measured_dataset/`: Experimental microplastic Raman spectral data sets (8 polymer types across 8 acquisition conditions, 19,200 spectra in total; `baseline_data.npy` contains the 3,840 reference spectra).
@@ -107,24 +153,69 @@ pip install -r requirements.txt
 ```
 
 ### 3. 快速计算 NSQE 与 A-NSQE
-在 `NSQE.py` 中配置实测基准光谱与待评模拟光谱的 `.npy` 路径（二维矩阵 `shape = (N, L)`），并通过 `current_config` 切换 **A-NSQE**（全部设为 `True`，16 维）或基础 **NSQE**（后三项设为 `False`，6 维）：
+#### 步骤 1. 准备数据
+
+从 [ScienceDB](https://doi.org/10.57760/sciencedb.37554) 下载实测与模拟拉曼光谱数据。
+
+运行最小示例仅需下载以下两个文件，并将其放置于对应目录：
+
+| 文件 | 说明 |
+|---|---|
+| `measured_dataset/baseline_data.npy` | 用于构建参考模型的实测拉曼光谱 |
+| `simulated_dataset/simulated_dataset_1.npy` | 待评价的模拟拉曼光谱 |
+
+两个文件均应为形状为 `(N, L)` 的二维 NumPy 数组，其中 `N` 为光谱数量，`L` 为单条光谱的采样点数。
+
+**计算 NSQE 或 A-NSQE 无需训练神经网络，也无需下载预训练模型权重。**
+
+#### 步骤 2. 配置评价器
+
+打开 `NSQE.py`，指定实测参考光谱与待评价模拟光谱的文件路径：
 
 ```python
-baseline_npy_path = r'.\measured_dataset\baseline_data.npy'       # 构建基准 MVG 的实测参考光谱
-test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'    # 待评估的模拟光谱数据
+baseline_npy_path = r'.\measured_dataset\baseline_data.npy'
+test_npy_path = r'.\simulated_dataset\simulated_dataset_1.npy'
+```
 
+通过 `current_config` 选择所需的特征配置：
+
+```python
 current_config = {
     'mscn': True,
     'mscn_pair': True,
-    'gradient': True,     # 基础 NSQE 设为 False；A-NSQE 设为 True
-    'log_gabor': True,    # 基础 NSQE 设为 False；A-NSQE 设为 True
-    'dispersion': True    # 基础 NSQE 设为 False；A-NSQE 设为 True
+    'gradient': True,
+    'log_gabor': True,
+    'dispersion': True
 }
 ```
-运行：
+
+| 特征模块 | NSQE（6维） | A-NSQE（16维） |
+|---|:---:|:---:|
+| `mscn` | True | True |
+| `mscn_pair` | True | True |
+| `gradient` | False | True |
+| `log_gabor` | False | True |
+| `dispersion` | False | True |
+
+默认启用 A-NSQE。
+
+#### 步骤 3. 运行评价程序
+
+在项目根目录下执行以下命令：
+
 ```bash
 python NSQE.py
 ```
+
+程序将输出待评价光谱数量、数据集平均评分、参考模型构建时间及评分计算时间。
+
+#### 步骤 4. 结果解释
+
+以实测参考光谱统计特征的均值向量和协方差矩阵为基准，计算各条模拟光谱特征向量的马氏距离，并以其平均值作为数据集评分。
+
+**评分越低，表明模拟光谱与实测参考光谱在所选统计特征空间中的统计相似性越高。**
+
+如需评价自行生成的模拟拉曼光谱，只需将 `test_npy_path` 替换为相应的数据文件路径，并在不同候选数据集之间保持实测参考数据及特征配置一致。
 
 ### 4. 目录结构与数据获取
 - `measured_dataset/`：实测微塑料拉曼光谱数据集（8 种聚合物 × 8 种采集条件，共 19,200 条；`baseline_data.npy` 为构建参考模型的 3,840 条基准光谱）。
