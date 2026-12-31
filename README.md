@@ -58,7 +58,7 @@ python NSQE.py
 - `run_classification/`: Saved 1D SE-ResNet checkpoints for microplastic spectral classification.
 - `run/`: Pretrained 1D SE-ResNet feature extractor checkpoints for generative metric benchmarking.
 
-**Data Availability**: Full experimental data sets, simulated data sets, and trained model checkpoints are publicly available via ScienceDB: https://doi.org/10.57760/sciencedb.37554
+**Data Availability**: Full experimental data sets, simulated data sets, and trained model checkpoints are publicly available via ScienceDB: https://doi.org/10.57760/sciencedb.37554 (V2 under review)
 
 ### 5. Core Scripts
 
@@ -71,8 +71,8 @@ python NSQE.py
 - `SE_ResUNet.py`: Neural network definitions (1D ResUNet for reconstruction and 1D SE-ResNet for classification).
 - `tools.py`: Shared data loading, preprocessing, and quantitative evaluation utilities.
 
-#### Conventional 1D-Adapted Generative Metrics
-- `fit_kld.py`: 1D Kullback–Leibler Divergence (KLD).
+#### Conventional 1D-Adapted Generative Metrics & Fourier Distance
+- `fit_kld.py`: 1D Kullback–Leibler Divergence (`FEATURE_METHOD = 'PCA'` or `'ResNet'`) and Fourier Distance (`FEATURE_METHOD = 'FD'`, i.e., `KLD-FD`, computing the mean pairwise discrete KL divergence over full-length DFT magnitude probability distributions following Huang et al., *Anal. Chem.* **2025**, *97*, 27151–27159).
 - `fit_fid.py`: 1D Fréchet Inception Distance (FID).
 - `fit_kid.py`: 1D Kernel Inception Distance (KID).
 - `fit_is.py`: 1D adapted Inception Score (IS) using an 8-component Gaussian Mixture Model (GMM).
@@ -138,7 +138,7 @@ python NSQE.py
 - `run_classification/`：微塑料光谱分类模型的训练权重目录。
 - `run/`：用于计算传统生成指标的预训练 1D SE-ResNet 特征提取模型目录。
 
-**数据获取**：本研究所用的实测数据集、模拟数据集及模型权重可通过 ScienceDB 获取：https://doi.org/10.57760/sciencedb.37554
+**数据获取**：本研究所用的实测数据集、模拟数据集及模型权重可通过 ScienceDB 获取：https://doi.org/10.57760/sciencedb.37554 (V2待审核)
 
 ### 5. 脚本说明
 
@@ -151,8 +151,8 @@ python NSQE.py
 - `SE_ResUNet.py`：定义项目中使用的神经网络架构（重建 ResUNet 与分类 SE-ResNet）。
 - `tools.py`：数据读取、预处理与评价指标计算工具库。
 
-#### 传统生成模型评价指标脚本
-- `fit_kld.py`：一维 Kullback–Leibler 散度（KLD）计算脚本。
+#### 传统生成模型评价指标与傅里叶距离脚本
+- `fit_kld.py`：一维 Kullback–Leibler 散度（`FEATURE_METHOD = 'PCA'` 或 `'ResNet'`）及傅里叶距离（`FEATURE_METHOD = 'FD'`，即 `KLD-FD`，基于全长离散傅里叶变换幅值归一化概率分布的成对离散 KL 散度均值，复现 Huang 等人 *Anal. Chem.* **2025**, *97*, 27151–27159 方法）计算脚本。
 - `fit_fid.py`：一维 Fréchet Inception 距离（FID）计算脚本。
 - `fit_kid.py`：一维核 Inception 距离（KID）计算脚本。
 - `fit_is.py`：基于 8 组分高斯混合模型（GMM）的一维适配 Inception 评分（IS）计算脚本。
