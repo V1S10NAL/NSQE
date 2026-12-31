@@ -54,7 +54,6 @@ import cv2
 from scipy.optimize import fmin
 from scipy.stats import weibull_min
 from scipy.ndimage import uniform_filter1d
-import shap
 import pandas as pd
 import tensorflow as tf
 import matplotlib.pyplot as plt

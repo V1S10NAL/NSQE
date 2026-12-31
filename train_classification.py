@@ -45,7 +45,7 @@ seed_list = [2026, 2027, 2028, 2029, 2030] #[2026, 2027, 2028, 2029, 2030, 2031,
 
 # Simulated Datasets Paths (.mat format) from Contents.txt / 根据 Contents.txt 定义数据集路径
 path_data_train_list = [
-    rf'.\simulated_dataset\simulated_dataset_{i}.mat' for i in range(61, 72)
+    rf'.\simulated_dataset\simulated_dataset_{i}.mat' for i in range(61, 73)
 ]
 # ==============================================================
 
@@ -177,8 +177,8 @@ for ds_idx, path_data_train in enumerate(path_data_train_list):
             tools.dict_to_xlsx(roc_auc, os.path.join(result_path, 'roc_test.xlsx'))
 
             savemat(os.path.join(result_path, f"{current_time}_classification_results.mat"), {
-                'simulate_raw': np.squeeze(X_full),
-                'simulate_labels': y_full,
+                'simulate_raw': np.squeeze(X_test),
+                'simulate_labels': y_test,
                 'simulate_predictions': y_pred
             }, oned_as='column')
 

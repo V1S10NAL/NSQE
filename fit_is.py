@@ -99,10 +99,16 @@ if __name__ == '__main__':
 
     # 4. Define Simulated Datasets Paths
     datasets_paths = {}
+
     for i in range(0, 13):
-        datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.npy')
+        datasets_paths[f'Simulated_{i}'] = os.path.join(
+            SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat'
+        )
+
     for i in range(61, 73):
-        datasets_paths[f'Simulated_{i}'] = os.path.join(SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat')
+        datasets_paths[f'Simulated_{i}'] = os.path.join(
+            SIMULATED_DATA_DIR, f'simulated_dataset_{i}.mat'
+        )
 
     print("\n" + "=" * 50)
     print("=== IS Evaluation Results ===")
@@ -111,7 +117,10 @@ if __name__ == '__main__':
     for cat, path in datasets_paths.items():
         if os.path.exists(path):
             data_dict = tools.load_data(path)
-            spectra = data_dict.get('test_data', data_dict.get('raw_spectra')).astype(np.float32)
+            spectra = data_dict.get(
+                'all_simulate_spectra',
+                data_dict.get('test_data', data_dict.get('raw_spectra'))
+            ).astype(np.float32)
 
             if FEATURE_METHOD == 'PCA':
                 feat_sim = pca.transform(spectra)

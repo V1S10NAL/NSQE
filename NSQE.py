@@ -317,7 +317,7 @@ if __name__ == '__main__':
         # Stop MVG model building timer
         t_mvg_end = time.perf_counter()
         mvg_build_time = t_mvg_end - t_mvg_start
-        print(f"\nA-NSQE Baseline Model successfully fitted.")
+        print("\nReference model successfully fitted.")
         print(f"\n-> Time taken to build MVG model: {mvg_build_time:.4f} seconds")
         print("-" * 50)
         # ========================================================
@@ -341,4 +341,6 @@ if __name__ == '__main__':
         print("-" * 50)
 
     else:
-        print("Error: baseline_data.npy or test_data.npy not found. Please ensure the files are in the current directory.")
+        print("Error: Required input files were not found.")
+        print(f"Reference spectra: {baseline_npy_path}")
+        print(f"Simulated spectra: {test_npy_path}")
